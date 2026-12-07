@@ -10,7 +10,7 @@ A data pipeline and AI agent for researching and summarizing data protection cas
 
 #### Implementation
 
-Case law is fetched from CourtListener via a scheduled GitHub Actions pipeline which incrementally ingests new opinions using a checkpoint-based backfill/incremental system. We chose this ingestion approach for reproducibility when cloning the repos. Indeed, Databricks' free tier blocks outbound internet access. With Github Actions, Data lands in a Databricks Volume, then flows into Delta tables for processing, citation graph analysis, and RAG-based retrieval.
+Case law is fetched from CourtListener via a scheduled GitHub Actions pipeline which incrementally ingests new opinions using a checkpoint-based system (backfill/incremental). We chose this ingestion approach for reproducibility when cloning the repos. Indeed, Databricks' free tier blocks outbound internet access from inside the platform. With Github Actions, Data lands in a Databricks Volume, then flows into Delta tables for processing, citation graph analysis, and RAG-based retrieval.
 
 #### Technical Stack
 
@@ -22,7 +22,8 @@ Case law is fetched from CourtListener via a scheduled GitHub Actions pipeline w
 | Citation Graph | GraphFrames (PageRank, Citation Network) | Planned |
 | Model serving | Databricks Model Serving | Planned |
 | Backend API | FastAPI, hosted on Railway | Planned |
-| Frontend | Chatbot UI: React + Tailwind + ShadCN | Planned |
+| Frontend for MVP | Chatbot UI 1 -> Python Flet (Flet Controls, Page State, Control Properties, Material & Cupertino) | Planned |
+| Frontend for MLP | Chatbot UI 2 -> Flutter-Dart (Flutter Widget Tree, Widget Constructors, Material & Cupertino) | Planned |
 
 #### Setup
 1. Create a free [CourtListener account](https://www.courtlistener.com/sign-in/) and generate an API token

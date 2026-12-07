@@ -21,35 +21,45 @@ if not databricks_token_push_volume or not databricks_workspace_url or not volum
 
 headers = {"Authorization": f"Token {api_key}"}
 base_url = "https://www.courtlistener.com/api/rest/v4"
+os.makedirs("data/api_data_examples", exist_ok=True)
 os.makedirs("data/api_data_ingestion", exist_ok=True)
 
-MAX_PAGES_PER_RUN = 2 # small cap: about 40 opinions per run keeps one run well under the 125 requests/day limit
+MAX_PAGES_PER_RUN = 2  # cap how many pages this single run processes
 
-# --- Read Existing Checkpoint (Required for Incremental Mode) ---
+# --- Historical Backfill Window ---
+BACKFILL_START_DATE = "2024-12-31"
+BACKFILL_END_DATE = "2026-06-30"
+
+# --- Read Existing Checkpoint, if any ---
 checkpoint_path = "data/checkpoint/checkpoint.json"
 os.makedirs("data/checkpoint", exist_ok=True)
 
 query = '"data privacy" OR "data protection" OR "GDPR" OR "CCPA" OR "personal information" OR "personal data" OR "data breach"'
 base_search_url = f"{base_url}/search/"
 
-if not os.path.exists(checkpoint_path):
-    print("ERROR: No checkpoint found. Run the historical backfill script first.")
-    sys.exit(1)
+if os.path.exists(checkpoint_path):
+    with open(checkpoint_path, "r") as f:
+        checkpoint = json.load(f)
 
-with open(checkpoint_path, "r") as f:
-    checkpoint = json.load(f)
+    if checkpoint.get("next_page_url"):
+        # Mid-backfill: resume exactly where the last run stopped
+        url = checkpoint["next_page_url"]
+        params = None
+        filed_after = checkpoint["last_date_filed"]
+        print("Resuming mid-backfill from stored page URL.")
+    else:
+        # Backfill already complete: nothing more for this script to do
+        print("BACKFILL COMPLETE — no more pages remaining. Use the incremental script going forward.")
+        sys.exit(0)
+else:
+    # First-ever run: full backfill start, fixed date window
+    checkpoint = None
+    filed_after = BACKFILL_START_DATE
+    url = base_search_url
+    params = {"q": query, "type": "o", "filed_after": BACKFILL_START_DATE, "filed_before": BACKFILL_END_DATE}
+    print("No checkpoint found. Running backfill from:", BACKFILL_START_DATE, "to", BACKFILL_END_DATE)
 
-if checkpoint.get("next_page_url"):
-    print("ERROR: Historical backfill is not yet complete (next_page_url still set). Run the backfill script first.")
-    sys.exit(1)
-
-filed_after = checkpoint["last_date_filed"]
-filed_before = datetime.now().strftime("%Y-%m-%d")
-url = base_search_url
-params = {"q": query, "type": "o", "filed_after": filed_after, "filed_before": filed_before}
-print("Running incremental ingestion from:", filed_after, "to", filed_before)
-
-# --- Step 1: Basic Connectivity Test ---
+# --- Step 1/3: Basic Connectivity Test ---
 try:
     response = requests.get(
         f"{base_url}/search/",
@@ -98,7 +108,6 @@ while url and pages_processed < MAX_PAGES_PER_RUN:
     for result in page_data["results"]:
         for opinion in result["opinions"]:
             opinion_id = opinion["id"]
-            opinion_response = None
 
             for attempt in range(3):
                 try:
@@ -121,22 +130,26 @@ while url and pages_processed < MAX_PAGES_PER_RUN:
                 print(f"ERROR: Opinion {opinion_id} failed after max retries. Skipping.")
                 continue
 
-            if opinion_response is None or opinion_response.status_code != 200:
+            if opinion_response.status_code != 200:
                 continue
 
             opinions_data.append(opinion_response.json())
             time.sleep(2)
             opinion_date = result.get("dateFiled")
-            if opinion_date and opinion_date > filed_after:
+            if opinion_date and (checkpoint is None or opinion_date > filed_after):
                 filed_after = opinion_date
 
+    # Move to next page; capture it for checkpoint whether or not we continue this run
     url = page_data["next"]
     params = None
     time.sleep(2)
 
-# Save this Run's Opinions to a Uniquely Named Local File (Staging Area before Upload)
+if url is None:
+    print("BACKFILL COMPLETE — no more pages remaining. Subsequent runs will use the incremental script.")
+
+# Save this run's opinions to a uniquely named local file (it's a staging area before upload)
 timestamp = datetime.now().strftime("%Y%m%dT%H%M%S")
-filename = f"api_data_opinions_incr_{timestamp}.json"
+filename = f"api_data_opinions_batch_{timestamp}.json"
 output_path = f"data/api_data_ingestion/{filename}"
 
 with open(output_path, "w") as f:
@@ -167,7 +180,7 @@ except requests.exceptions.RequestException as e:
 # --- Write Updated Checkpoint ---
 new_checkpoint = {
     "last_date_filed": filed_after,
-    "next_page_url": url,  # normally None; if set, more incremental results exist beyond this run's cap
+    "next_page_url": url,  # None if pagination finished, otherwise resume point
     "last_run": datetime.now().isoformat(),
     "total_opinions_fetched": len(opinions_data)
 }
