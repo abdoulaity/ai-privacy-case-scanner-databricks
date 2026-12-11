@@ -27,18 +27,32 @@ Case law is fetched from **CourtListener** via a scheduled **GitHub Actions** pi
 | Frontend for MLP | Chatbot UI 2 -> Flutter-Dart (Flutter Widget Tree, Widget Constructors, Material & Cupertino) | Planned |
 
 #### Setup
-1. Create a free [CourtListener account](https://www.courtlistener.com/sign-in/) and generate an API token
-2. Create a free [Databricks account](https://www.databricks.com/) and generate a Databricks Personal Access Token (PAT)
-3. **Databricks**: in the UI, create the target Unity Catalog Volume, and manage permissions : add `READ VOLUME` and `WRITE VOLUME`
+1. **Create** a free [CourtListener account](https://www.courtlistener.com/sign-in/) and generate an **API token**: `Profile` --> `Account` --> `Developper Tools` --> `Your API Token`
+
+2. **Create** a free [Databricks account](https://www.databricks.com/) and set it up:
+
+- 2.1. **Generate** a **Personal Access Token** (PAT): `Profile (Letter Avatar)` --> `Settings` --> `Developer` --> `Access Tokens (Manage)` --> `Generate New Token` || the **scope** must be set to: `FILES` and `UNITY-CATALOG`
+
+- 2.2. **Create** the target **Unity Catalog Volume** from **Databricks' workspace**: `Catalog` --> `Create` --> `Create a New Volume (Managed)`
+
+- 2.3. **Set permissions** for the new volume: `Catalog` --> `Volume_You_Created` --> `Permissions` --> `Grant` || The persmission are: `READ VOLUME` and `WRITE VOLUME` 
+
+3. **Fork** the Repo and set it up:
+
+- 3.1. 
+
 4. **GitHub Secrets**: in your repo settings, add:
 | GITHUB SECRETS | WHAT IT IS ? | NOTES | STORED IN |
-| :--- | :--- | :--- | :--- |
+| --- | --- | --- | --- |
 | `COURT_LISTENER_KEY`| The CourtListener API token to access case law data | | Github Secrets |
 | `DATABRICKS_TOKEN_PUSH_VOLUME`| The Databricks Personal Access Token for uploading data to the Volume | API scope must be set to **`FILES`** for uploading and reading files| Github Secrets |
 | `DATABRICKS_WORKSPACE_URL`| The Databricks Workspace URL to specify which workspace to send the data to: `https://dbc-xxxxxxxx.cloud.databricks.com` | | Github Secrets |
 | `DATABRICKS_VOLUME_PATH`| Target the Volume where data must land in: Databricks Workspace URL to specify which workspace to send the data to: `/Volumes/workspace/default/name_of_volume` | | Github Secrets |
 
-5. Clone the repo
-6. Have a look at data examples : ddd and ss
-7. **Run ingestion**: trigger the workflow manually (`workflow_dispatch`, via GitHub's UI or the included Databricks trigger notebook) first run performs a historical backfill, subsequent runs fetch incrementally using a checkpoint.
+5. Fork the repo
+6. ff
+6. Have a look at the data examples (**Court Listener API's schema**) : [opinion_example.json](https://github.com/abdoulaity/ai-privacy-case-scanner-databricks/blob/main/data/api_data_examples/opinion_example.json) and [search_example.json](https://github.com/abdoulaity/ai-privacy-case-scanner-databricks/blob/main/data/api_data_examples/search_example.json)
+7. **Ingestion Runs**: 
+- 7.1. Trigger the **historical backfill workflow**: manually via **GitHub's UI** (`API Data Ingestion - Historical Backfill`) or the included notebook ([01_data_ingestion_court_listener]())
+    - first run performs a historical backfill, subsequent runs fetch incrementally using a checkpoint.
 6. See `ARCHITECTURE.md` for full pipeline design and technical decisions
