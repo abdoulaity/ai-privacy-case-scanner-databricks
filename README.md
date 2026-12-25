@@ -31,19 +31,23 @@ Case law is fetched from **CourtListener** via a scheduled **GitHub Actions** pi
 
 2. **Create** a free [Databricks account](https://www.databricks.com/) and set it up:
 
-- 2.1. **Generate** a **Personal Access Token** (PAT): `Profile (Letter Avatar)` --> `Settings` --> `Developer` --> `Access Tokens (Manage)` --> `Generate New Token` || the **scope** must be set to: `FILES` and `UNITY-CATALOG`
+- 2.1. **Generate** a **Personal Access Token** (PAT): `Profile (Letter Avatar)` --> `Settings` --> `Developer` --> `Access Tokens (Manage)` --> `Generate New Token`: the **scope** must be set to: `FILES` and `UNITY-CATALOG`
 
 - 2.2. **Create** the target **Unity Catalog Volume** from **Databricks' workspace**: `Catalog` --> `Create` --> `Create a New Volume (Managed)`
 
-- 2.3. **Set permissions** for the new volume: `Catalog` --> `Volume_You_Created` --> `Permissions` --> `Grant` || The persmission are: `READ VOLUME` and `WRITE VOLUME` 
+- 2.3. **Set permissions** for the new volume: `Catalog` --> `Volume_You_Created` --> `Permissions` --> `Grant`: the persmission are: `READ VOLUME` and `WRITE VOLUME` 
 
 3. **Fork** the Repo and set it up:
 
-- 3.1. 
+- 3.1. Turn on the **Scheduled Workflows** in the repo: `Actions` --> Select each workflow one after the other (`API Data Examples`, `API Data Ingestion - Incremental` and `API Data Ingestion - Historical Backfill`) --> `Meatball Menu` (near `Run Workflow`) --> `Enable Workflow`
+
+- 3.2. Set **Worflow Permissions** to **Read and Write** in the repo: `Settings` --> `Actions` (left bar) --> `General` --> `Workflow Permissions` --> `Read and Write Permission`
+
+- 3.3. Enable **Issues** in the repo: `Settings` --> `General` --> `Features` --> `Issues`
 
 4. **GitHub Secrets**: in your repo settings, add:
 | GITHUB SECRETS | WHAT IT IS ? | NOTES | STORED IN |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | `COURT_LISTENER_KEY`| The CourtListener API token to access case law data | | Github Secrets |
 | `DATABRICKS_TOKEN_PUSH_VOLUME`| The Databricks Personal Access Token for uploading data to the Volume | API scope must be set to **`FILES`** for uploading and reading files| Github Secrets |
 | `DATABRICKS_WORKSPACE_URL`| The Databricks Workspace URL to specify which workspace to send the data to: `https://dbc-xxxxxxxx.cloud.databricks.com` | | Github Secrets |
