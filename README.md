@@ -48,10 +48,10 @@ Case law is fetched from **CourtListener** via a scheduled **GitHub Actions** pi
 4. **GitHub Secrets**: in your repo settings, add:
 | GITHUB SECRETS | WHAT IT IS ? | NOTES | STORED IN |
 |---|---|---|---|
-| `COURT_LISTENER_KEY`| The CourtListener API token to access case law data | | Github Secrets |
+| `COURT_LISTENER_KEY`| The CourtListener API token to access case law data |----- | Github Secrets |
 | `DATABRICKS_TOKEN_PUSH_VOLUME`| The Databricks Personal Access Token for uploading data to the Volume | API scope must be set to **`FILES`** for uploading and reading files| Github Secrets |
-| `DATABRICKS_WORKSPACE_URL`| The Databricks Workspace URL to specify which workspace to send the data to: `https://dbc-xxxxxxxx.cloud.databricks.com` | | Github Secrets |
-| `DATABRICKS_VOLUME_PATH`| Target the Volume where data must land in: Databricks Workspace URL to specify which workspace to send the data to: `/Volumes/workspace/default/name_of_volume` | | Github Secrets |
+| `DATABRICKS_WORKSPACE_URL`| The Databricks Workspace URL to specify which workspace to send the data to: `https://dbc-xxxxxxxx.cloud.databricks.com` | ----- | Github Secrets |
+| `DATABRICKS_VOLUME_PATH`| Target the Volume where data must land in: Databricks Workspace URL to specify which workspace to send the data to: `/Volumes/workspace/default/name_of_volume` | ----- | Github Secrets |
 
 5. Fork the repo
 6. ff
