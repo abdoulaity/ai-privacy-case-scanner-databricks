@@ -46,6 +46,7 @@ Case law is fetched from **CourtListener** via a scheduled **GitHub Actions** pi
 - 3.3. Enable **Issues** in the repo: `Settings` --> `General` --> `Features` --> `Issues`
 
 4. **GitHub Secrets**: in your repo settings, add:
+
 | GITHUB SECRETS | WHAT IT IS ? | NOTES | STORED IN |
 |---|---|---|---|
 | `COURT_LISTENER_KEY`| The CourtListener API token to access case law data |----- | Github Secrets |
